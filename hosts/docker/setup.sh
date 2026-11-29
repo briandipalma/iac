@@ -11,7 +11,6 @@ printf '\nSetting hostname\n'
 sudo hostnamectl set-hostname docker
 
 ln -sf ~/dev/iac/dotfiles/bash/bash_aliases.bash ~/.bash_aliases
-ln -sf ~/dev/iac/hosts/pve/bash_local.bash ~/.bash_local.bash
 ln -sfn ~/dev/iac/dotfiles/git ~/.config/git
 cp ~/dev/iac/hosts/docker/backup.sh /mnt/storage/appdata/rclone
 
