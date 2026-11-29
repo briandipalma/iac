@@ -11,4 +11,4 @@ services:
     volumes:
       - /mnt/storage/appdata/rclone:/config/rclone:ro
       - /mnt/storage:/mnt/storage:ro
-    command: rclone gui --no-open-browser --rc-addr :5572 --rc-user admin --rc-pass yourpassword --rc-serve
+    command: gui --no-open-browser --rc-addr :5572 --rc-user admin --rc-pass yourpassword --rc-serve
