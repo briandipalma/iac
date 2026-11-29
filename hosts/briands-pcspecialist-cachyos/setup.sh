@@ -18,6 +18,8 @@ source ~/dev/iac/hosts/common/install-and-link-config.sh lazygit
 source ~/dev/iac/hosts/common/install-and-link-config.sh nvim
 source ~/dev/iac/hosts/common/install-and-link-config.sh starship starship.toml
 ln -sf ~/dev/iac/dotfiles/ssh/config ~/.ssh/config
+# mason.nvim uses npm to update language-servers
+sudo pacman -S --needed --noconfirm npm
 
 # Install GUI programs and setup their configs
 source ~/dev/iac/hosts/common/install-and-link-config.sh noctalia
