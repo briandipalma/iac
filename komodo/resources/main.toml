@@ -233,33 +233,45 @@ repo = "briandipalma/iac"
 ##
 
 [[action]]
-name = "pi-hole-one"
+name = "pi-hole-backup"
 tags = ["Syncable"]
 [action.config]
 ## Run every night at 2 AM.
-## Scheduled an hour ahead of the backup action so the fresh archive
-## is on disk by the time that night's backup picks it up.
+## Scheduled an hour ahead of the backup actions so the fresh archives
+## are on disk by the time that night's backups pick them up.
 schedule_format = "Cron"
 schedule = "0 0 2 * * *"
+## Comma separated list of servers running the pihole container.
+arguments_format = "key_value"
+arguments = "SERVERS=PVE,rpi4"
 file_contents = """
-const exec = (command) =>
+const servers = ARGS.SERVERS.split(",")
+  .map((server) => server.trim())
+  .filter(Boolean);
+
+const exec = (server, command) =>
   komodo.execute_container_exec(
     {
-      server: "PVE",
+      server,
       container: "pihole",
       command,
       shell: "bash",
       terminal: "name",
       recreate: Types.TerminalRecreateMode.Always,
     },
-    { onLine: console.log },
+    { onLine: (line) => console.log(`[${server}] ${line}`) },
   );
 
-await exec("mkdir -p /etc/pihole/backups");
-await exec("cd /etc/pihole/backups && pihole-FTL --teleporter");
-await exec(
-  'cd /etc/pihole/backups && ls -1t | tail -n +4 | while read -r f; do rm -- "$f"; done',
-);
+for (const server of servers) {
+  console.log(`Backing up Pi-hole teleporter on ${server}`);
+
+  await exec(server, "mkdir -p /etc/pihole/backups");
+  await exec(server, "cd /etc/pihole/backups && pihole-FTL --teleporter");
+  await exec(
+    server,
+    'cd /etc/pihole/backups && ls -1t | tail -n +4 | while read -r f; do rm -- "$f"; done',
+  );
+}
 """
 
 ##
