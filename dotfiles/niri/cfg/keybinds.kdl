@@ -11,6 +11,7 @@ binds {
     Mod+S           hotkey-overlay-title="Control Center: noctalia" { spawn "noctalia" "msg" "panel-toggle" "control-center"; }
     Mod+Shift+C     hotkey-overlay-title="Clipboard: vicinae" { spawn "vicinae" "vicinae://launch/clipboard/history"; }
     Mod+Shift+Comma hotkey-overlay-title="Settings: noctalia" { spawn "noctalia" "msg" "settings-toggle"; }
+    Mod+N           hotkey-overlay-title="Pop Claude session out of herdr" { spawn "~/dev/iac/dotfiles/herdr/pop_claude.py"; }
 
     XF86AudioRaiseVolume hotkey-overlay-title="Volume Up" allow-when-locked=true { spawn "noctalia" "msg" "volume-up"; }
     XF86AudioLowerVolume hotkey-overlay-title="Volume Down" allow-when-locked=true { spawn "noctalia" "msg" "volume-down"; }
