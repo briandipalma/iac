@@ -12,6 +12,7 @@ sudo hostnamectl set-hostname briands-pcspecialist-cachyos
 
 # Install CLI programs and setup their configs
 sudo pacman -S --needed --noconfirm git-delta
+sudo pacman -S --needed --noconfirm zoxide
 source ~/dev/iac/hosts/common/install-and-link-config.sh fish
 source ~/dev/iac/hosts/common/install-and-link-config.sh git
 source ~/dev/iac/hosts/common/install-and-link-config.sh lazygit
