@@ -1,1 +1,7 @@
 onboarding = false
+
+# Fork the Claude session in the focused pane into a new tab (see fork_claude.sh).
+[[keys.command]]
+key = "prefix+f"
+type = "shell"
+command = "~/dev/iac/dotfiles/herdr/fork_claude.sh"
