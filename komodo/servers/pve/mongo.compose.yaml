@@ -23,11 +23,13 @@ services:
     # ports:
     #   - 127.0.0.1:27017:27017
     volumes:
-      - mongo-data:/data/db
-      - mongo-config:/data/configdb
+      - /mnt/storage/appdata/komodo/mongo_data:/data/db
+      - /mnt/storage/appdata/komodo/mongo_config:/data/configdb
     environment:
       MONGO_INITDB_ROOT_USERNAME: ${KOMODO_DATABASE_USERNAME}
-      MONGO_INITDB_ROOT_PASSWORD: ${KOMODO_DATABASE_PASSWORD}
+      MONGO_INITDB_ROOT_PASSWORD_FILE: ${KOMODO_DATABASE_PASSWORD_FILE}
+    secrets:
+      - komodo_db_pass
 
   core:
     image: ghcr.io/moghtech/komodo-core:${COMPOSE_KOMODO_IMAGE_TAG:-2}
@@ -44,7 +46,7 @@ services:
       KOMODO_DATABASE_ADDRESS: mongo:27017
     volumes:
       ## Attach the Core / Periphery communication keys
-      - keys:/config/keys
+      - /mnt/storage/appdata/komodo/keys/:/config/keys
       ## Store dated backups of the database - https://komo.do/docs/setup/backup
       - ${COMPOSE_KOMODO_BACKUPS_PATH}:/backups
       ## Store sync files on server
@@ -53,6 +55,8 @@ services:
       # - /path/to/core.config.toml:/config/config.toml
       ## Optionally mount custom root CA certificate to trust
       # - /path/to/root_ca.crt:/usr/local/share/ca-certificates/root_ca.crt
+    secrets:
+      - komodo_db_pass
 
   ## Deploy Periphery container using this block,
   ## or deploy the Periphery binary with systemd using
@@ -68,7 +72,7 @@ services:
     env_file: ./periphery.env
     volumes:
       ## Attach the Core / Periphery communication keys
-      - keys:/config/keys
+      - /mnt/storage/appdata/komodo/keys/:/config/keys
       ## Mount external docker socket
       - /var/run/docker.sock:/var/run/docker.sock
       ## Allow Periphery to see processes and the host's network traffic outside of container
@@ -85,10 +89,6 @@ services:
       ## Optionally mount custom root CA certificate to trust
       # - /path/to/root_ca.crt:/usr/local/share/ca-certificates/root_ca.crt
 
-volumes:
-  # Mongo
-  mongo-data:
-  mongo-config:
-  # Core / Periphery
-  keys:
-
+secrets:
+  komodo_db_pass:
+    file: ./komodo_db_pass.txt
