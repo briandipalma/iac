@@ -156,6 +156,17 @@ run_directory = "komodo/stacks/pve/rclone"
 ##
 
 [[stack]]
+name = "rclone-two"
+tags = ["Syncable"]
+[stack.config]
+server = "rpi4"
+poll_for_updates = true
+linked_repo = "iac"
+run_directory = "komodo/stacks/rpi4/rclone"
+
+##
+
+[[stack]]
 name = "samba"
 tags = ["Syncable"]
 [stack.config]
@@ -281,7 +292,7 @@ name = "backup-pve"
 tags = ["Syncable"]
 [action.config]
 ## Run every night at 3 AM.
-## Uses the Core timezone (TZ in komodo/servers/pve/compose.env).
+## Uses the Core timezone (TZ in komodo/servers/pve/core.env).
 ## CRON fields: (second, minute, hour, day of month, month, day of week).
 schedule_format = "Cron"
 schedule = "0 0 3 * * *"
