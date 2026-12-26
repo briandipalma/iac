@@ -53,13 +53,12 @@ services:
     networks:
       - backend
       - document-processing
+      - proxy_network
     depends_on:
       - db
       - broker
       - gotenberg
       - tika
-    ports:
-      - "8000:8000"
     volumes:
       - /mnt/storage/appdata/paperless-ngx/data:/usr/src/paperless/data
       - /mnt/storage/appdata/paperless-ngx/media:/usr/src/paperless/media
@@ -68,11 +67,17 @@ services:
     environment:
       PAPERLESS_REDIS: redis://broker:6379
       PAPERLESS_SECRET_KEY: ${PAPERLESS_SECRET_KEY}
+      PAPERLESS_URL: https://paperless.test
       PAPERLESS_DBHOST: db
       PAPERLESS_DBENGINE: postgresql
       PAPERLESS_TIKA_ENABLED: 1
       PAPERLESS_TIKA_GOTENBERG_ENDPOINT: http://gotenberg:3000
       PAPERLESS_TIKA_ENDPOINT: http://tika:9998
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.paperless.rule=Host(`paperless.test`)
+      - traefik.http.routers.paperless.middlewares=local-ip-allowlist
+      - traefik.http.services.paperless.loadbalancer.server.port=8000
   gotenberg:
     image: docker.io/gotenberg/gotenberg:8.38
     restart: unless-stopped
@@ -93,6 +98,9 @@ networks:
   backend:
   document-processing:
     internal: true
+  proxy_network:
+    name: proxy_network
+    external: true
 volumes:
   data:
   media:
