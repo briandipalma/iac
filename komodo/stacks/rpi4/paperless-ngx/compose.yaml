@@ -1,37 +1,21 @@
-# Docker Compose file for running paperless from the docker container registry.
-# This file contains everything paperless needs to run.
-# Paperless supports amd64, arm and arm64 hardware.
-#
-# All compose files of paperless configure paperless in the following way:
-#
-# - Paperless is (re)started on system boot, if it was running before shutdown.
-# - Docker volumes for storing data are managed by Docker.
-# - Folders for importing and exporting files are created in the same directory
-#   as this file and mounted to the correct folders inside the container.
-# - Paperless listens on port 8000.
-#
-# In addition to that, this Docker Compose file adds the following optional
-# configurations:
-#
-# - Instead of SQLite (default), PostgreSQL is used as the database server.
-# - Apache Tika and Gotenberg servers are started with paperless and paperless
-#   is configured to use these services. These provide support for consuming
-#   Office documents (Word, Excel, PowerPoint and their LibreOffice counter-
-#   parts).
-#
-# To install and update paperless with this file, do the following:
-#
-# - Copy this file as 'docker-compose.yml' and the files 'docker-compose.env'
-#   and '.env' into a folder.
-# - Run 'docker compose pull'.
-# - Run 'docker compose up -d'.
-#
-# For more extensive installation and update instructions, refer to the
-# documentation.
+# Paperless-ngx stack for the rpi4 host.
+# Runs Paperless-ngx with PostgreSQL, Valkey, Gotenberg and Tika.
+# Persistent data and document folders are bind-mounted from
+# /mnt/storage/appdata/paperless-ngx on the host.
+# Web UI is exposed to Traefik over the external proxy_network at
+# https://paperless.test; backend and document-processing networks are
+# isolated. Managed by Komodo, with PAPERLESS_SECRET_KEY injected from
+# komodo/resources/main.toml.
 services:
   broker:
     image: docker.io/valkey/valkey:9-alpine
     restart: unless-stopped
+    mem_limit: 128m
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
     networks:
       - backend
     volumes:
@@ -39,6 +23,12 @@ services:
   db:
     image: docker.io/library/postgres:18
     restart: unless-stopped
+    mem_limit: 512m
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
     networks:
       - backend
     volumes:
@@ -50,6 +40,12 @@ services:
   webserver:
     image: ghcr.io/paperless-ngx/paperless-ngx:latest
     restart: unless-stopped
+    mem_limit: 1g
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
     networks:
       - backend
       - document-processing
@@ -66,8 +62,8 @@ services:
       - /mnt/storage/appdata/paperless-ngx/consume:/usr/src/paperless/consume
     environment:
       PAPERLESS_REDIS: redis://broker:6379
-      PAPERLESS_SECRET_KEY: ${PAPERLESS_SECRET_KEY}
-      PAPERLESS_URL: https://paperless.test
+      PAPERLESS_SECRET_KEY: "${PAPERLESS_SECRET_KEY:?PAPERLESS_SECRET_KEY must be set}"
+      PAPERLESS_URL: https://${PAPERLESS_HOST:?PAPERLESS_HOST must be set}
       PAPERLESS_DBHOST: db
       PAPERLESS_DBENGINE: postgresql
       PAPERLESS_TIKA_ENABLED: 1
@@ -75,12 +71,21 @@ services:
       PAPERLESS_TIKA_ENDPOINT: http://tika:9998
     labels:
       - traefik.enable=true
-      - traefik.http.routers.paperless.rule=Host(`paperless.test`)
+      - traefik.http.routers.paperless.rule=Host(`${PAPERLESS_HOST:?PAPERLESS_HOST must be set}`)
       - traefik.http.routers.paperless.middlewares=local-ip-allowlist
       - traefik.http.services.paperless.loadbalancer.server.port=8000
   gotenberg:
     image: docker.io/gotenberg/gotenberg:8.38
     restart: unless-stopped
+    mem_limit: 768m
+    cpus: 1.0
+    pids_limit: 512
+    shm_size: 256mb
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
     networks:
       - document-processing
     # The gotenberg chromium route is used to convert .eml files. We do not
@@ -92,6 +97,14 @@ services:
   tika:
     image: docker.io/apache/tika:3.3.1.0
     restart: unless-stopped
+    mem_limit: 768m
+    cpus: 1.0
+    pids_limit: 256
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
     networks:
       - document-processing
 networks:
@@ -102,8 +115,3 @@ networks:
   proxy_network:
     name: proxy_network
     external: true
-volumes:
-  data:
-  media:
-  pgdata:
-  redisdata:

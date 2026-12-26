@@ -90,6 +90,7 @@ linked_repo = "iac"
 run_directory = "komodo/stacks/rpi4/paperless-ngx"
 environment = """
 COMPOSE_PROJECT_NAME=paperless
+PAPERLESS_HOST=paperless.test
 PAPERLESS_SECRET_KEY=[[PAPERLESS_SECRET_KEY]]
 """
 
