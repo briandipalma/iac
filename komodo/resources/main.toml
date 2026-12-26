@@ -312,6 +312,31 @@ await komodo.execute_container_exec(
 
 ##
 
+[[action]]
+name = "backup-rpi4"
+tags = ["Syncable"]
+[action.config]
+## Run every night at 3 AM.
+## Uses the Core timezone (TZ in komodo/servers/rpi4/periphery.env).
+## CRON fields: (second, minute, hour, day of month, month, day of week).
+schedule_format = "Cron"
+schedule = "0 0 3 * * *"
+file_contents = """
+await komodo.execute_container_exec(
+  {
+    server: "rpi4",
+    container: "rclone",
+    command: "sh /config/rclone/backup.sh",
+    shell: "sh",
+    terminal: "name",
+    recreate: Types.TerminalRecreateMode.Always,
+  },
+  { onLine: console.log },
+);
+"""
+
+##
+
 [[resource_sync]]
 name = "GitHubSync"
 tags = ["Syncable"]
