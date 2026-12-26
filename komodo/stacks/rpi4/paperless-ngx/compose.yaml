@@ -96,6 +96,7 @@ services:
       - document-processing
 networks:
   backend:
+    internal: true
   document-processing:
     internal: true
   proxy_network:
