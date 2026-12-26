@@ -1,6 +1,5 @@
 local conform = require("conform")
 local install_package = require("my-config/utils").install_package
-local lint = require("lint")
 local treesitter = require("nvim-treesitter")
 
 -- Conceallevel is great for rendering clean docs in both files and hover windows
@@ -26,7 +25,4 @@ if is_real_file then
 
 	install_package("prettier")
 	conform.formatters_by_ft.markdown = { "prettier" }
-
-	install_package("markdownlint-cli2")
-	lint.try_lint("markdownlint-cli2")
 end

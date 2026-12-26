@@ -9,7 +9,7 @@
 - Enable the Tree-sitter features
 - Enable the LSP servers e.g. `vim.lsp.enable("html")`
 - Set the formatters for the file type e.g. `conform.formatters_by_ft.html = { "prettier" }`
-- Call `try_lint` on any file type linters e.g. `require("lint").try_lint("markdownlint-cli2")`
+- Call `try_lint` on any file type linters e.g. `require("lint").try_lint("htmlhint")`
 
 ## Tips
 

@@ -1,6 +1,5 @@
 local conform = require("conform")
 local install_package = require("my-config/utils").install_package
-local lint = require("lint")
 local treesitter = require("nvim-treesitter")
 
 treesitter.install({ "markdown" })
@@ -19,6 +18,3 @@ vim.lsp.enable("ltex_plus")
 
 install_package("prettier")
 conform.formatters_by_ft.mdx = { "prettier" }
-
-install_package("markdownlint-cli2")
-lint.try_lint("markdownlint-cli2")
